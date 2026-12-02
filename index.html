@@ -264,9 +264,10 @@ const DATA = {
     {co:"Company name",role:"Designation",from:"Month Year",to:"Present",pts:["A responsibility you owned","A project you completed","A skill you developed"]},
     {co:"Earlier company",role:"Designation",from:"Month Year",to:"Month Year",pts:["A responsibility you owned","A project you completed"]}]
 };
-const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const S=DATA.site;
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S=DATA.site;
 const links=[["about","About"],["story","Story"],["learning","Learning"],["challenges","Failures"],["creations","Creations"],["milestones","Milestones"],["experience","Experience"],["contact","Contact"]];
+function renderAll(){S=DATA.site;
 $("#menu").innerHTML=links.map(l=>`<li><a href="#${l[0]}">${l[1]}</a></li>`).join("");
 $("#role").textContent=S.role; $("#intro").textContent=S.intro;
 $("#soc").innerHTML=`<a href="${esc(S.instagram)}">Instagram</a><a href="${esc(S.linkedin)}">LinkedIn</a><a href="${esc(S.whatsapp)}">WhatsApp</a>`;
@@ -279,7 +280,18 @@ function renderAlbums(){$("#albums").innerHTML=DATA.albums.map((a,i)=>`<button c
 $("#ms").innerHTML=DATA.miles.map((m,i)=>`<article class="r a-s" style="--d:${i*.12}s"><time>${esc(m.d)}</time><h3>${esc(m.t)}</h3><p>${esc(m.b)}</p></article>`).join("");
 $("#ex").innerHTML=DATA.exp.map(e=>`<div class="ex r a-l"><div><time>${esc(e.from)} to ${esc(e.to)}</time></div><div><h3>${esc(e.co)}</h3><div class="mu">${esc(e.role)}</div><ul>${e.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div></div>`).join("");
 $("#cl").innerHTML=`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a><a href="tel:${esc(S.phone.replace(/\s/g,""))}">${esc(S.phone)}</a><a href="${esc(S.whatsapp)}">WhatsApp</a><a href="${esc(S.instagram)}">Instagram</a><a href="${esc(S.linkedin)}">LinkedIn</a>`;
-$("#foot").textContent="© "+new Date().getFullYear()+" Yovan. All rights reserved.";
+const nm=S.name||"Yovan";
+$("#foot").textContent="© "+new Date().getFullYear()+" "+nm+". All rights reserved.";
+document.title=S.seoTitle||nm+" – "+S.role;
+document.querySelector("nav b").textContent=nm;
+document.querySelector("#top h1").setAttribute("aria-label",nm);
+document.querySelector("#top h1 .mask>span").textContent=nm;
+const md=document.querySelector('meta[name="description"]');if(S.seoDesc&&md)md.content=S.seoDesc;
+if(S.gold)document.documentElement.style.setProperty("--gold",S.gold);
+if(S.olive)document.documentElement.style.setProperty("--ol",S.olive);
+if(S.resume){const rs=$("#resume");rs.href=S.resume;rs.target="_blank";rs.rel="noopener"}
+try{document.querySelectorAll(".r:not(.in)").forEach(el=>io.observe(el))}catch(_){}
+}renderAll();
 
 /* nav */
 const mb=$("#mb"),menu=$("#menu");
@@ -337,8 +349,31 @@ $("#form").onsubmit=e=>{e.preventDefault();$("#ok").textContent="Thank you. Your
       return{t:a.title,y:a.year||"",d:a.description||"",n:ph.length,h:30,cover:cv?u(cv.path):null,
         photos:ph.map(p=>({cap:p.caption||a.title,date:p.taken_on||a.year||"",alt:p.alt,url:u(p.path),ar:p.width&&p.height?p.width+"/"+p.height:"4/5"}))};
     });
-    renderAlbums();
+    renderAll();
   }catch(e){console.warn(e)}
+})();
+/* text sections and settings from Supabase; any section left empty keeps its sample content */
+(async()=>{
+  if(!window.SB||!SB.url||!window.supabase)return;
+  try{
+    const sb=supabase.createClient(SB.url,SB.key);
+    const [en,st]=await Promise.all([sb.from("entries").select("*").eq("published",true).order("sort_order"),sb.from("settings").select("*")]);
+    const rows=en.data||[],by=s=>rows.filter(r=>r.section===s).map(r=>r.data||{}),set={};
+    (st.data||[]).forEach(r=>set[r.key]=r.data);
+    if(set.site)Object.assign(DATA.site,Object.fromEntries(Object.entries(set.site).filter(([,v])=>v)));
+    if(set.about){
+      const A=set.about,L=[["edu","Education"],["college","College"],["course","Course details"],["learned","What I learned in college"],["personal","Personal interests"],["professional","Professional interests"],["goals","Career goals"],["special","Specialisations"]];
+      if(A.intro)DATA.about.intro=A.intro;
+      const f=L.filter(l=>A[l[0]]).map(l=>[l[1],A[l[0]]]);if(f.length)DATA.about.fields=f;
+    }
+    const put=(s,k,fn)=>{const r=by(s);if(r.length)DATA[k]=r.map(fn)};
+    put("story","story",x=>({t:x.t||"",d:x.d||"",b:x.b||"",q:x.q||""}));
+    put("learning","learn",x=>({t:x.t||"",c:x.c||"",d:x.d||"",b:x.b||"",lvl:x.lvl||"",w:+x.w||0}));
+    put("challenges","fail",x=>({what:x.what||"",ch:x.ch||"",str:x.str||"",mis:x.mis||"",over:x.over||"",les:x.les||"",imp:x.imp||""}));
+    put("milestones","miles",x=>({t:x.t||"",d:x.d||"",b:x.b||""}));
+    put("experience","exp",x=>({co:x.co||"",role:x.role||"",from:x.from||"",to:x.to||"",pts:x.pts||[]}));
+    renderAll();
+  }catch(x){console.warn(x)}
 })();
 </script>
 </body>
