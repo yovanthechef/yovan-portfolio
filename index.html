@@ -6,9 +6,9 @@
 <title>Yovan – Pastry Chef &amp; Cake Designer</title>
 <meta name="description" content="Portfolio of Yovan, pastry chef and cake designer: the story, the learning, the failures and every creation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--hf:"DM Serif Display",Georgia,serif;--bf:Manrope,system-ui,sans-serif;--bg:#0B0B0A;--bg2:#151513;--tx:#F3EBDD;--mu:#ABA595;--gold:#C7A96B;--ol:#9A9B67;--ln:rgba(243,235,221,.15);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--hf:"Playfair Display",Georgia,serif;--bf:Inter,system-ui,sans-serif;--bg:#0B0B0A;--bg2:#151513;--tx:#F3EBDD;--mu:#ABA595;--gold:#C7A96B;--ol:#9A9B67;--ln:rgba(243,235,221,.15);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F3EBDD;--bg2:#EBE1CE;--tx:#151513;--mu:#5E594E;--gold:#8A6F2B;--ol:#5B5C32;--ln:rgba(21,21,19,.18);color-scheme:light}}
 html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
 *,*::before,*::after{box-sizing:inherit}
@@ -145,6 +145,7 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .fl>div:first-child h3{font-size:clamp(22px,3vw,30px);margin-bottom:16px}
 .gt{display:block;color:var(--gold);font-weight:700;font-size:14px;margin-bottom:6px}
 [data-al="justify"] .ch p,[data-al="justify"] .fld p,[data-al="justify"] .lv p,[data-al="justify"] .ms p,[data-al="justify"] .fl dd,[data-al="justify"] .fl .what,[data-al="justify"] .lead{text-align:justify;hyphens:auto}
+.yrs{display:flex;gap:8px;flex-wrap:wrap;margin:-26px 0 30px}.chip{background:none;border:1px solid var(--ln);color:var(--mu);padding:8px 18px;border-radius:99px;font:inherit;cursor:pointer;transition:.3s}.chip.on,.chip:hover{border-color:var(--gold);color:var(--tx)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}.mask>span,.r,.photo,.intro,.cta,.soc,.role,.mas button{opacity:1!important;transform:none!important;clip-path:none!important}.bar i{width:var(--w)!important}}
 </style>
 <script src="config.js"></script>
@@ -199,6 +200,7 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 <section id="creations"><div class="wrap">
   <h2 class="r a-u">Every creation has a story</h2>
   <p class="lead r a-u" style="--d:.1s">Open an album to walk through the work.</p>
+  <div class="yrs" id="yrs"></div>
   <div class="albums" id="albums"></div>
 </div></section>
 
@@ -290,7 +292,8 @@ $("#aboutGrid").innerHTML=DATA.about.fields.map((f,i)=>`<div class="fld r a-l" s
 $("#tl").innerHTML=DATA.story.map(c=>`<div class="ch"><time>${esc(c.d)}</time><h3>${esc(c.t)}</h3><p>${esc(c.b)}</p>${gal(c.im)}${c.q?`<blockquote>${esc(c.q)}</blockquote>`:""}</div>`).join("");
 $("#lv").innerHTML=DATA.learn.map((l,i)=>`<article class="r a-r" style="--d:${i*.1}s"><small>${esc(l.c)} · ${esc(l.lvl)}</small><h3>${esc(l.t)}</h3><p class="mu">${esc(l.b)}</p>${gal(l.im)}<div class="bar"><i style="--w:${l.w}%" data-w="${l.w}"></i></div></article>`).join("");
 $("#fl").innerHTML=DATA.fail.map((f,i)=>`<article class="fl r a-s" style="--d:${i*.1}s"><div>${f.t?`<h3>${esc(f.t)}</h3>`:""}<span class="gt">What happened</span><p class="what">${esc(f.what)}</p>${gal(f.im)}</div><dl><div><dt>The challenge</dt><dd>${esc(f.ch)}</dd></div><div><dt>Where I struggled</dt><dd>${esc(f.str)}</dd></div><div><dt>My mistake</dt><dd>${esc(f.mis)}</dd></div><div class="win"><dt>How I overcame it</dt><dd>${esc(f.over)}</dd></div><div class="win"><dt>What I learned</dt><dd>${esc(f.les)}</dd></div><div class="win"><dt>How I improved</dt><dd>${esc(f.imp)}</dd></div></dl></article>`).join("");
-function renderAlbums(){$("#albums").innerHTML=DATA.albums.map((a,i)=>`<button class="alb r a-u" style="--d:${i*.08}s" data-i="${i}"><div class="cv">${a.cover?`<img src="${esc(a.cover)}" alt="" loading="lazy">`:`<div class="tile" style="--h:${a.h}">Album cover</div>`}</div><h3>${esc(a.t)}</h3><span>${esc(a.y)} · ${a.n} photos</span></button>`).join("");try{document.querySelectorAll("#albums .r").forEach(el=>io.observe(el))}catch(_){}}renderAlbums();
+function renderAlbums(){$("#albums").innerHTML=DATA.albums.map((a,i)=>`<button class="alb r a-u" style="--d:${i*.08}s" data-i="${i}" data-y="${esc(a.y)}"><div class="cv">${a.cover?`<img src="${esc(a.cover)}" alt="" loading="lazy">`:`<div class="tile" style="--h:${a.h}">Album cover</div>`}</div><h3>${esc(a.t)}</h3><span>${esc(a.y)} · ${a.n} photos</span></button>`).join("");const ys=[...new Set(DATA.albums.map(a=>a.y).filter(Boolean))].sort().reverse();$("#yrs").innerHTML=ys.length>1?`<button class="chip on" data-y="">All years</button>`+ys.map(y=>`<button class="chip" data-y="${esc(y)}">${esc(y)}</button>`).join(""):"";
+try{document.querySelectorAll("#albums .r").forEach(el=>io.observe(el))}catch(_){}}renderAlbums();
 $("#ms").innerHTML=DATA.miles.map((m,i)=>`<article class="r a-s" style="--d:${i*.12}s"><time>${esc(m.d)}</time><h3>${esc(m.t)}</h3><p>${esc(m.b)}</p>${gal(m.im)}</article>`).join("");
 $("#ex").innerHTML=DATA.exp.map(e=>`<div class="ex r a-l"><div><time>${esc(e.from)} to ${esc(e.to)}</time></div><div><h3>${esc(e.co)}</h3><div class="mu">${esc(e.role)}</div><ul>${e.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>${gal(e.im)}</div></div>`).join("");
 $("#cl").innerHTML=`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a><a href="tel:${esc(S.phone.replace(/\s/g,""))}">${esc(S.phone)}</a><a href="${esc(S.whatsapp)}">WhatsApp</a><a href="${esc(S.instagram)}">Instagram</a><a href="${esc(S.linkedin)}">LinkedIn</a>`;
@@ -311,8 +314,9 @@ sec("about","aboutT");sec("story","storyT","storyL");sec("learning","learnT","le
 document.querySelectorAll(".cta a").forEach((a,i)=>{const v=T["btn"+(i+1)];if(v)a.textContent=v});
 if(T.send)document.querySelector("#form button").textContent=T.send;
 const R=document.documentElement.style,gf=(n,w)=>{const id="gf-"+n.replace(/ /g,"");if(document.getElementById(id))return;const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+n.replace(/ /g,"+")+(w?":wght@400;500;700":"")+"&display=swap";document.head.appendChild(l)};
-if(S.headFont&&S.headFont!=="DM Serif Display"){gf(S.headFont,0);R.setProperty("--hf",`"${S.headFont}",Georgia,serif`)}
-if(S.bodyFont&&S.bodyFont!=="Manrope"){gf(S.bodyFont,1);R.setProperty("--bf",`"${S.bodyFont}",system-ui,sans-serif`)}
+const P={Refined:["Playfair Display","Inter"],Classic:["DM Serif Display","Manrope"],Elegant:["Cormorant Garamond","DM Sans"],Editorial:["Fraunces","Nunito Sans"],Soft:["Lora","Poppins"]},pr=P[S.pair]||[],hfn=S.headFont||pr[0],bfn=S.bodyFont||pr[1];
+if(hfn&&hfn!=="Playfair Display"){gf(hfn,0);R.setProperty("--hf",`"${hfn}",Georgia,serif`)}
+if(bfn&&bfn!=="Inter"){gf(bfn,1);R.setProperty("--bf",`"${bfn}",system-ui,sans-serif`)}
 const px={Small:"15px",Medium:"16px",Large:"18px"}[S.size];if(px)R.setProperty("--fs",px);
 document.documentElement.dataset.al=S.align==="Justified"?"justify":"left";
 try{document.querySelectorAll(".r:not(.in)").forEach(el=>io.observe(el))}catch(_){}
@@ -334,6 +338,7 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){as.forEach(a=>a
 const ov=$("#ov"),lb=$("#lb"),lt=$("#lt");
 let cur=null,idx=0,opener=null;
 function photos(a){if(a.photos)return a.photos;return Array.from({length:a.n},(_,i)=>({cap:a.t+" "+String(i+1).padStart(2,"0"),date:a.y,h:(a.h+i*23)%360,ar:["4/5","1/1","3/4","4/3","4/5","2/3"][i%6]}))}
+$("#yrs").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.querySelectorAll("#yrs .chip").forEach(c=>c.classList.toggle("on",c===b));document.querySelectorAll("#albums .alb").forEach(a=>{a.style.display=b.dataset.y&&a.dataset.y!==b.dataset.y?"none":""})};
 $("#albums").addEventListener("click",e=>{const b=e.target.closest(".alb");if(!b)return;
   opener=b;const a=DATA.albums[b.dataset.i];cur=photos(a);
   const r=b.getBoundingClientRect();ov.style.setProperty("--x",(r.left+r.width/2)+"px");ov.style.setProperty("--y",(r.top+r.height/2)+"px");
