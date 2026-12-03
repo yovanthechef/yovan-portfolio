@@ -10,14 +10,14 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--bg);z-index:5}
 header b{font:22px Georgia,serif;font-weight:400}
 main{max-width:920px;margin:0 auto;padding:24px 5vw}
-button,input,textarea{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(--ln);border-radius:4px;padding:9px 12px}
+button,input,textarea,select{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(--ln);border-radius:4px;padding:9px 12px}
 button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
 button.p{background:var(--gold);color:#0B0B0A;border-color:var(--gold)}
 button.d{color:var(--red);border-color:var(--red)}
-input,textarea{width:100%}
+input,textarea,select{width:100%}textarea{resize:vertical;line-height:1.55;min-height:96px}
 input[type=checkbox]{width:auto}
 .card{border:1px solid var(--ln);background:var(--bg2);border-radius:6px;padding:16px;margin-bottom:16px;display:grid;gap:10px}
-.card input,.card textarea,.ph input{background:var(--bg)}
+.card input,.card textarea,.card select,.ph input{background:var(--bg)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:16px}
 .ph{border:1px solid var(--ln);border-radius:6px;overflow:hidden;background:var(--bg2)}
@@ -168,19 +168,22 @@ $("#up").onchange=async e=>{
 
 /* ---- text sections: stories, learning, failures, milestones, experience; profile, about ---- */
 let secNow="albums",ents=[],setPhoto=null;
-const TABS=[["albums","Albums"],["site","Profile & contact"],["about","About"],["story","Story"],["learning","Learning"],["challenges","Failures"],["milestones","Milestones"],["experience","Experience"]];
+const TABS=[["albums","Albums"],["site","Profile & contact"],["text","Headings & text"],["theme","Fonts & theme"],["about","About"],["story","Story"],["learning","Learning"],["challenges","Failures"],["milestones","Milestones"],["experience","Experience"]];
 const F={
  story:{t:"Story chapters",f:[["t","Chapter title"],["d","Date or year"],["b","Story","area"],["q","Personal reflection","area"]]},
  learning:{t:"Learning and development",f:[["t","Title"],["c","Category"],["d","Date"],["lvl","Level (Beginner, Intermediate, Advanced)"],["w","Progress, 0 to 100","num"],["b","Description","area"]]},
- challenges:{t:"Failures and challenges",f:[["what","What happened","area"],["ch","What was the challenge","area"],["str","Where did I struggle","area"],["mis","What mistake did I make","area"],["over","How did I overcome it","area"],["les","What did I learn","area"],["imp","How did I improve afterwards","area"]]},
+ challenges:{t:"Failures and challenges",f:[["t","Short title for this story (a few words)"],["what","What happened","area"],["ch","What was the challenge","area"],["str","Where did I struggle","area"],["mis","What mistake did I make","area"],["over","How did I overcome it","area"],["les","What did I learn","area"],["imp","How did I improve afterwards","area"]]},
  milestones:{t:"Achievements and milestones",f:[["t","Title"],["d","Date"],["b","Description","area"]]},
  experience:{t:"Professional experience",f:[["co","Company name"],["role","Designation"],["from","Joining date"],["to","Leaving date, or Present"],["pts","Responsibilities, projects and skills (one per line)","area"]]}
 };
+const TX=(k,l,d)=>[k,l,"",d];
 const SET={
- site:{t:"Profile, contact and theme",f:[["name","Your name"],["role","Professional title"],["intro","Homepage introduction","area"],["email","Email"],["phone","Phone number"],["whatsapp","WhatsApp link (https://wa.me/91XXXXXXXXXX)"],["instagram","Instagram link"],["linkedin","LinkedIn link"],["resume","Resume: upload a PDF, or paste a link","file"],["seoTitle","Search engine title"],["seoDesc","Search engine description","area"],["gold","Accent colour (for example #C7A96B)"],["olive","Second colour (for example #9A9B67)"]]},
+ text:{t:"Headings and button text",f:[TX("aboutT","About: heading","About me"),TX("storyT","Story: heading","Where it all began"),TX("storyL","Story: line under the heading","Chapters from the first day in the kitchen to today."),TX("learnT","Learning: heading","The learning curve"),TX("learnL","Learning: line under the heading","Skills and techniques, from first attempt to confident practice."),TX("failT","Failures: heading","Failures made me better"),TX("failL","Failures: line under the heading","What went wrong, what I changed, and what it taught me."),TX("createT","Cake portfolio: heading","Every creation has a story"),TX("createL","Cake portfolio: line under the heading","Open an album to walk through the work."),TX("msT","Milestones: heading","Milestones that matter"),TX("msL","Milestones: line under the heading","Awards, certificates, promotions and projects."),TX("exT","Experience: heading","My professional journey"),TX("exL","Experience: line under the heading","Where I have worked and what I built there."),TX("contactT","Contact: heading","Contact"),TX("contactL","Contact: line under the heading","For orders, collaborations and professional enquiries."),TX("btn1","Homepage button 1","Explore my journey"),TX("btn2","Homepage button 2","Explore my creations"),TX("btn3","Homepage button 3 (resume)","Download resume"),TX("send","Contact form button","Send enquiry")]},
+ theme:{t:"Fonts and theme",f:[["headFont","Heading font","sel",["DM Serif Display","Playfair Display","Cormorant Garamond","Libre Baskerville","Fraunces","Lora"]],["bodyFont","Body font","sel",["Manrope","Inter","DM Sans","Nunito Sans","Poppins","Lora"]],["size","Text size","sel",["Small","Medium","Large"]],["align","Paragraph alignment (Left is the cleanest; Justified makes long paragraphs even on both sides)","sel",["Left","Justified"]],["gold","Accent colour (for example #C7A96B)"],["olive","Second colour (for example #9A9B67)"]]},
+ site:{t:"Profile, contact and theme",f:[["name","Your name"],["role","Professional title"],["intro","Homepage introduction","area"],["email","Email"],["phone","Phone number"],["whatsapp","WhatsApp link (https://wa.me/91XXXXXXXXXX)"],["instagram","Instagram link"],["linkedin","LinkedIn link"],["resume","Resume: upload a PDF, or paste a link","file"],["seoTitle","Search engine title"],["seoDesc","Search engine description","area"]]},
  about:{t:"About me",f:[["intro","Personal introduction","area"],["edu","Educational qualification"],["college","College name"],["course","Course details"],["learned","What I learned during college","area"],["personal","Personal interests","area"],["professional","Professional interests","area"],["goals","Career goals","area"],["special","Specialisations","area"]]}
 };
-const ctl=(f,v)=>f[2]==="file"?`<div class="up"><label>${f[1]}<input data-k="${f[0]}" value="${esc(v)}" placeholder="https://..."></label><label class="btn2">Upload a PDF file<input type="file" accept="application/pdf" data-upfile hidden></label></div>`:`<label>${f[1]}${f[2]==="area"?`<textarea data-k="${f[0]}" rows="4">${esc(v)}</textarea>`:`<input data-k="${f[0]}" value="${esc(v)}"${f[2]==="num"?' type="number" min="0" max="100"':""}>`}</label>`;
+const ctl=(f,v)=>f[2]==="sel"?`<label>${f[1]}<select data-k="${f[0]}">${["",...f[3]].map(o=>`<option value="${o}" ${o===(v||"")?"selected":""}>${o||"Default"}</option>`).join("")}</select></label>`:f[2]==="file"?`<div class="up"><label>${f[1]}<input data-k="${f[0]}" value="${esc(v)}" placeholder="https://..."></label><label class="btn2">Upload a PDF file<input type="file" accept="application/pdf" data-upfile hidden></label></div>`:`<label>${f[1]}${f[2]==="area"?`<textarea data-k="${f[0]}" rows="4">${esc(v)}</textarea>`:`<input data-k="${f[0]}" value="${esc(v)}" placeholder="${esc(f[3]||"")}"${f[2]==="num"?' type="number" min="0" max="100"':""}>`}</label>`;
 const thumbs=(arr,att="rm")=>arr.map((p,k)=>`<span class="th"><img src="${url(p)}" alt=""><button type="button" class="d" data-${att}="${k}" aria-label="Remove picture">×</button></span>`).join("");
 function collect(c,i){const d=grab(c);if("pts" in d)d.pts=d.pts.split("\n").map(x=>x.trim()).filter(Boolean);if("w" in d)d.w=+d.w||0;d.images=[...(ents[i].data.images||[])];return d}
 async function upPaths(files,folder){const out=[];for(const f of files){try{const {blob}=await shrink(f),p=`${folder}/${crypto.randomUUID()}.jpg`;const {error}=await bk().upload(p,blob,{contentType:"image/jpeg"});if(error)throw error;out.push(p)}catch(err){say(f.name+": "+err.message)}}return out}
@@ -200,7 +203,7 @@ async function loadSet(k){
   $("#secV").hidden=false;
   setPhoto=d.photo||null;
   $("#secV").innerHTML=`<h2>${SET[k].t}</h2><p style="color:var(--mu);margin-top:0">Photos save the moment you choose them. Press Save for text changes and for a resume PDF.</p><div class="card">${(k==="site"||k==="about")?`<div class="imgs" id="ph">${thumbs(setPhoto?[setPhoto]:[],"rmset")}</div><label>${k==="site"?"Profile photo":"About photo"}<input type="file" accept="image/*" data-upset></label>`:""}${SET[k].f.map(f=>ctl(f,d[f[0]])).join("")}<div class="row"><button class="p" id="sv">Save</button></div></div>`;
-  $("#sv").onclick=async()=>{const {error}=await sb.from("settings").upsert({key:k,data:{...grab($("#secV .card")),photo:setPhoto}});say(error?error.message:"Saved. Refresh your website to see it.")};
+  $("#sv").onclick=async()=>{const {error}=await sb.from("settings").upsert({key:k,data:{...grab($("#secV .card")),...(k==="site"||k==="about"?{photo:setPhoto}:{})}});say(error?error.message:"Saved. Refresh your website to see it.")};
 }
 async function loadSec(s){
   const {data,error}=await sb.from("entries").select("*").eq("section",s).order("sort_order");
@@ -257,6 +260,9 @@ $("#secV").onchange=async e=>{
     $("#ph").innerHTML=thumbs([p],"rmset");inp.value="";say("Photo saved");
   }
 };
+const fitTa=t=>{if(!t.offsetParent)return;t.style.height="auto";t.style.height=Math.max(96,t.scrollHeight+2)+"px"};
+$("#secV").addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")fitTa(e.target)});
+new MutationObserver(()=>$("#secV").querySelectorAll("textarea").forEach(fitTa)).observe($("#secV"),{childList:true,subtree:true});
 start();
 </script>
 </body></html>
