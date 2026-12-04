@@ -145,6 +145,7 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .fl>div:first-child h3{font-size:clamp(22px,3vw,30px);margin-bottom:16px}
 .gt{display:block;color:var(--gold);font-weight:700;font-size:14px;margin-bottom:6px}
 [data-al="justify"] .ch p,[data-al="justify"] .fld p,[data-al="justify"] .lv p,[data-al="justify"] .ms p,[data-al="justify"] .fl dd,[data-al="justify"] .fl .what,[data-al="justify"] .lead{text-align:justify;hyphens:auto}
+html.ld nav b,html.ld #top h1{visibility:hidden}
 .yrs{display:flex;gap:8px;flex-wrap:wrap;margin:-26px 0 30px}.chip{background:none;border:1px solid var(--ln);color:var(--mu);padding:8px 18px;border-radius:99px;font:inherit;cursor:pointer;transition:.3s}.chip.on,.chip:hover{border-color:var(--gold);color:var(--tx)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}.mask>span,.r,.photo,.intro,.cta,.soc,.role,.mas button{opacity:1!important;transform:none!important;clip-path:none!important}.bar i{width:var(--w)!important}}
 </style>
@@ -249,44 +250,19 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 
 <script>
 /* All editable content lives here. Later this object is replaced by data loaded from Supabase. */
+if(window.SB&&SB.url){document.documentElement.classList.add("ld");setTimeout(()=>document.documentElement.classList.remove("ld"),3000)}
 const DATA = {
-  site:{role:"Pastry Chef & Cake Designer",intro:"Replace this with a short introduction in your own words: who you are, what you bake and what you want people to feel when they see your work.",email:"hello@example.com",phone:"+91 00000 00000",whatsapp:"https://wa.me/910000000000",instagram:"#",linkedin:"#"},
-  about:{intro:"Write your personal introduction here. It appears at the top of the About section.",fields:[
-    ["Education","Add your qualification."],["College","Add your college name."],["Course details","Add your course and duration."],["What I learned in college","Add the lessons that stayed with you."],["Personal interests","Add what you enjoy outside the kitchen."],["Professional interests","Add the areas of pastry you want to go deeper into."],["Career goals","Add where you are headed next."],["Specialisations","Cakes, fondant work, chocolate, pastry."]]},
-  story:[
-    {t:"The first oven",d:"Year",b:"Describe how it started: the first bake, the person who inspired you, the kitchen you learned in.",q:"A reflection on what that first bake taught you."},
-    {t:"Learning to decorate",d:"Year",b:"Describe the first decorated cakes and the moment cake design became a craft for you.",q:"A reflection on what you would tell your younger self."},
-    {t:"Turning it into work",d:"Year",b:"Describe the first orders, the first team and the first professional kitchen.",q:"A reflection on responsibility."}],
-  learn:[
-    {t:"Fondant handling and smoothing",c:"Cake decoration",d:"Year",b:"Short note on how you learned it.",lvl:"Advanced",w:90},
-    {t:"Chocolate tempering",c:"Chocolate work",d:"Year",b:"Short note on how you learned it.",lvl:"Intermediate",w:65},
-    {t:"Leading a kitchen team",c:"Leadership",d:"Year",b:"Short note on how you learned it.",lvl:"Growing",w:45},
-    {t:"Product development",c:"Kitchen operations",d:"Year",b:"Short note on how you learned it.",lvl:"Beginner",w:25}],
-  fail:[
-    {what:"Describe the incident.",ch:"Describe the challenge.",str:"Where you struggled.",mis:"The mistake you made.",over:"How you overcame it.",les:"What you learned.",imp:"How you improved afterwards."},
-    {what:"Describe a second incident.",ch:"Its challenge.",str:"Where you struggled.",mis:"The mistake.",over:"How you fixed it.",les:"The lesson.",imp:"What changed afterwards."}],
-  albums:[
-    {t:"My first cakes",y:"2021",d:"Where it started. Honest, imperfect and full of learning.",n:6,h:28},
-    {t:"Fondant creations",y:"2023",d:"Characters, themes and clean finishes.",n:8,h:340},
-    {t:"Chocolate work",y:"2024",d:"Ganache, tempering and sculpted pieces.",n:5,h:18},
-    {t:"Pastry collection",y:"2024",d:"Tarts, entremets and plated desserts.",n:7,h:95},
-    {t:"Signature creations",y:"2025",d:"The designs people now ask for by name.",n:6,h:48},
-    {t:"2026 collection",y:"2026",d:"This year's work, added as it happens.",n:4,h:200}],
-  miles:[
-    {t:"Award or certificate title",d:"Year",b:"Say what it was for and why it mattered."},
-    {t:"Promotion or major project",d:"Year",b:"Say what changed in your role."},
-    {t:"Personal accomplishment",d:"Year",b:"Say what you are proud of."}],
-  exp:[
-    {co:"Company name",role:"Designation",from:"Month Year",to:"Present",pts:["A responsibility you owned","A project you completed","A skill you developed"]},
-    {co:"Earlier company",role:"Designation",from:"Month Year",to:"Month Year",pts:["A responsibility you owned","A project you completed"]}]
+  site:{role:"Pastry Chef & Cake Designer",intro:"",email:"",phone:"",whatsapp:"",instagram:"",linkedin:""},
+  about:{intro:"",fields:[]},
+  story:[],learn:[],fail:[],albums:[],miles:[],exp:[]
 };
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S=DATA.site;const gal=a=>a&&a.length?`<div class="pics">${a.map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join("")}</div>`:"";
 const links=[["about","About"],["story","Story"],["learning","Learning"],["challenges","Failures"],["creations","Creations"],["milestones","Milestones"],["experience","Experience"],["contact","Contact"]];
 function renderAll(){S=DATA.site;
 $("#menu").innerHTML=links.map(l=>`<li><a href="#${l[0]}">${l[1]}</a></li>`).join("");
-$("#role").textContent=S.role; $("#intro").textContent=S.intro;
-$("#soc").innerHTML=`<a href="${esc(S.instagram)}">Instagram</a><a href="${esc(S.linkedin)}">LinkedIn</a><a href="${esc(S.whatsapp)}">WhatsApp</a>`;
+$("#role").textContent=S.role; $("#intro").textContent=S.intro;$("#intro").hidden=!S.intro;
+$("#soc").innerHTML=[["Instagram",S.instagram],["LinkedIn",S.linkedin],["WhatsApp",S.whatsapp]].filter(x=>x[1]&&x[1]!=="#").map(x=>`<a href="${esc(x[1])}">${x[0]}</a>`).join("");
 $("#aboutIntro").textContent=DATA.about.intro;
 $("#aboutGrid").innerHTML=DATA.about.fields.map((f,i)=>`<div class="fld r a-l" style="--d:${i*.07}s"><h3>${esc(f[0])}</h3><p>${esc(f[1])}</p></div>`).join("");
 $("#tl").innerHTML=DATA.story.map(c=>`<div class="ch"><time>${esc(c.d)}</time><h3>${esc(c.t)}</h3><p>${esc(c.b)}</p>${gal(c.im)}${c.q?`<blockquote>${esc(c.q)}</blockquote>`:""}</div>`).join("");
@@ -296,11 +272,11 @@ function renderAlbums(){$("#albums").innerHTML=DATA.albums.map((a,i)=>`<button c
 try{document.querySelectorAll("#albums .r").forEach(el=>io.observe(el))}catch(_){}}renderAlbums();
 $("#ms").innerHTML=DATA.miles.map((m,i)=>`<article class="r a-s" style="--d:${i*.12}s"><time>${esc(m.d)}</time><h3>${esc(m.t)}</h3><p>${esc(m.b)}</p>${gal(m.im)}</article>`).join("");
 $("#ex").innerHTML=DATA.exp.map(e=>`<div class="ex r a-l"><div><time>${esc(e.from)} to ${esc(e.to)}</time></div><div><h3>${esc(e.co)}</h3><div class="mu">${esc(e.role)}</div><ul>${e.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>${gal(e.im)}</div></div>`).join("");
-$("#cl").innerHTML=`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a><a href="tel:${esc(S.phone.replace(/\s/g,""))}">${esc(S.phone)}</a><a href="${esc(S.whatsapp)}">WhatsApp</a><a href="${esc(S.instagram)}">Instagram</a><a href="${esc(S.linkedin)}">LinkedIn</a>`;
-const nm=S.name||"Yovan";
+$("#cl").innerHTML=[S.email&&`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`,S.phone&&`<a href="tel:${esc(S.phone.replace(/\s/g,""))}">${esc(S.phone)}</a>`,S.whatsapp&&`<a href="${esc(S.whatsapp)}">WhatsApp</a>`,S.instagram&&S.instagram!=="#"&&`<a href="${esc(S.instagram)}">Instagram</a>`,S.linkedin&&S.linkedin!=="#"&&`<a href="${esc(S.linkedin)}">LinkedIn</a>`].filter(Boolean).join("");
+const nm=S.name||"Yovan",bn=S.brand||nm;
 $("#foot").textContent="© "+new Date().getFullYear()+" "+nm+". All rights reserved.";
 document.title=S.seoTitle||nm+" – "+S.role;
-document.querySelector("nav b").textContent=nm;
+document.querySelector("nav b").textContent=bn;
 document.querySelector("#top h1").setAttribute("aria-label",nm);
 document.querySelector("#top h1 .mask>span").textContent=nm;
 const md=document.querySelector('meta[name="description"]');if(S.seoDesc&&md)md.content=S.seoDesc;
@@ -309,6 +285,9 @@ if(S.olive)document.documentElement.style.setProperty("--ol",S.olive);
 if(S.resume){const rs=$("#resume");rs.href=S.resume;rs.target="_blank";rs.rel="noopener"}
 if(S.photo){const ph=document.querySelector(".photo");ph.innerHTML="";const im=new Image();im.src=S.photo;im.alt="Portrait of "+nm;ph.appendChild(im)}
 const ap=$("#aboutPhoto");if(DATA.about.photo){ap.src=DATA.about.photo;ap.alt="Portrait of "+nm;ap.style.display="block"}
+document.querySelector("#top h1").style.fontSize=`clamp(34px,${Math.max(4.5,Math.min(17,85/Math.max(nm.length,1))).toFixed(1)}vw,210px)`;
+const has={about:!!(DATA.about.intro||DATA.about.fields.length||S.photo),story:DATA.story.length,learning:DATA.learn.length,challenges:DATA.fail.length,creations:DATA.albums.length,milestones:DATA.miles.length,experience:DATA.exp.length,contact:!!(S.email||S.phone||(S.whatsapp&&S.whatsapp!=="#")||(S.instagram&&S.instagram!=="#")||(S.linkedin&&S.linkedin!=="#"))};
+for(const k in has){const sc=document.getElementById(k),a=document.querySelector(`#menu a[href="#${k}"]`);if(sc)sc.hidden=!has[k];if(a)a.parentElement.hidden=!has[k]}
 const T=DATA.text||{},sec=(id,t,l)=>{const e=$("#"+id);if(t&&T[t])e.querySelector("h2").textContent=T[t];if(l&&T[l])e.querySelector(".lead").textContent=T[l]};
 sec("about","aboutT");sec("story","storyT","storyL");sec("learning","learnT","learnL");sec("challenges","failT","failL");sec("creations","createT","createL");sec("milestones","msT","msL");sec("experience","exT","exL");sec("contact","contactT","contactL");
 document.querySelectorAll(".cta a").forEach((a,i)=>{const v=T["btn"+(i+1)];if(v)a.textContent=v});
@@ -415,7 +394,7 @@ document.addEventListener("click",e=>{
     put("milestones","miles",x=>({t:x.t||"",d:x.d||"",b:x.b||""}));
     put("experience","exp",x=>({co:x.co||"",role:x.role||"",from:x.from||"",to:x.to||"",pts:x.pts||[]}));
     renderAll();
-  }catch(x){console.warn(x)}
+  }catch(x){console.warn(x)}finally{document.documentElement.classList.remove("ld")}
 })();
 </script>
 </body>
