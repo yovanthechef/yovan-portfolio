@@ -351,8 +351,9 @@ $("#form").onsubmit=e=>{e.preventDefault();$("#ok").textContent="Thank you. Your
   if(!window.SB||!SB.url||!window.supabase)return;
   try{
     const sb=supabase.createClient(SB.url,SB.key);
-    const {data,error}=await sb.from("albums").select("*,photos(*)").eq("published",true).order("sort_order");
-    if(error||!data||!data.length)return;
+    const {data,error}=await sb.from("albums").select("*,photos!album_id(*)").eq("published",true).order("sort_order");
+    if(error){console.warn("Albums could not load:",error.message);return}
+    if(!data||!data.length)return;
     const u=p=>sb.storage.from("gallery").getPublicUrl(p).data.publicUrl;
     DATA.albums=data.map(a=>{
       const ph=(a.photos||[]).sort((x,y)=>x.sort_order-y.sort_order),cv=ph.find(p=>p.id===a.cover_photo)||ph[0];
