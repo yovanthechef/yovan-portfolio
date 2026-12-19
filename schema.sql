@@ -1,54 +1,62 @@
--- Run this once in Supabase: SQL Editor > New query > paste > Run.
+-- OPTIONAL. Run once in Supabase: SQL Editor > New query > paste > Run.
+-- Safe to run more than once: it only creates what is missing and never changes existing data.
+--
+-- Why this file exists: the original schema.sql does not create the "entries" and "settings" tables,
+-- although the website and admin use them. If your project already has them, nothing here will change them.
+-- It also adds an "enquiries" table so the website's contact form can save messages to the admin Inbox.
 
-create table if not exists admins (user_id uuid primary key references auth.users on delete cascade);
-
-create or replace function public.is_admin() returns boolean
-language sql security definer stable set search_path = public
-as $$ select exists (select 1 from admins where user_id = auth.uid()) $$;
-
-create table if not exists albums (
+-- Text sections (story, learning, challenges, milestones, experience)
+create table if not exists entries (
   id uuid primary key default gen_random_uuid(),
-  title text not null,
-  year text,
-  description text,
-  cover_photo uuid,
+  section text not null,
+  data jsonb not null default '{}'::jsonb,
   sort_order int not null default 0,
-  published boolean not null default false,
+  published boolean not null default true,
   created_at timestamptz not null default now()
 );
 
-create table if not exists photos (
+-- Profile, about, headings and theme settings
+create table if not exists settings (
+  key text primary key,
+  data jsonb not null default '{}'::jsonb
+);
+
+-- Contact-form messages
+create table if not exists enquiries (
   id uuid primary key default gen_random_uuid(),
-  album_id uuid not null references albums(id) on delete cascade,
-  path text not null,
-  caption text,
-  alt text,
-  taken_on date,
-  width int,
-  height int,
-  sort_order int not null default 0,
+  name text not null check (char_length(name) between 1 and 200),
+  email text not null check (char_length(email) between 3 and 320),
+  message text not null check (char_length(message) between 1 and 5000),
+  read boolean not null default false,
   created_at timestamptz not null default now()
 );
-alter table albums drop constraint if exists albums_cover_fk;
-alter table albums add constraint albums_cover_fk foreign key (cover_photo) references photos(id) on delete set null;
 
-alter table admins enable row level security;
-alter table albums enable row level security;
-alter table photos enable row level security;
+alter table entries enable row level security;
+alter table settings enable row level security;
+alter table enquiries enable row level security;
 
-create policy "admin reads own row" on admins for select to authenticated using (user_id = auth.uid());
-create policy "public reads published albums" on albums for select using (published or public.is_admin());
-create policy "admin writes albums" on albums for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "public reads published photos" on photos for select
-  using (exists (select 1 from albums a where a.id = album_id and a.published) or public.is_admin());
-create policy "admin writes photos" on photos for all to authenticated using (public.is_admin()) with check (public.is_admin());
+do $$ begin
+  if not exists (select 1 from pg_policies where tablename='entries' and policyname='public reads published entries') then
+    create policy "public reads published entries" on entries for select using (published or public.is_admin());
+  end if;
+  if not exists (select 1 from pg_policies where tablename='entries' and policyname='admin writes entries') then
+    create policy "admin writes entries" on entries for all to authenticated using (public.is_admin()) with check (public.is_admin());
+  end if;
+  if not exists (select 1 from pg_policies where tablename='settings' and policyname='public reads settings') then
+    create policy "public reads settings" on settings for select using (true);
+  end if;
+  if not exists (select 1 from pg_policies where tablename='settings' and policyname='admin writes settings') then
+    create policy "admin writes settings" on settings for all to authenticated using (public.is_admin()) with check (public.is_admin());
+  end if;
+  -- Anyone may send an enquiry; only the admin can read, update or delete them.
+  if not exists (select 1 from pg_policies where tablename='enquiries' and policyname='anyone sends enquiry') then
+    create policy "anyone sends enquiry" on enquiries for insert to anon, authenticated with check (true);
+  end if;
+  if not exists (select 1 from pg_policies where tablename='enquiries' and policyname='admin manages enquiries') then
+    create policy "admin manages enquiries" on enquiries for all to authenticated using (public.is_admin()) with check (public.is_admin());
+  end if;
+end $$;
 
--- Image storage: public-readable files, admin-only writes, images only, 10 MB max
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('gallery', 'gallery', true, 10485760, array['image/jpeg','image/png','image/webp'])
-on conflict (id) do nothing;
-create policy "admin manages gallery files" on storage.objects for all to authenticated
-  using (bucket_id = 'gallery' and public.is_admin()) with check (bucket_id = 'gallery' and public.is_admin());
-
--- AFTER you create your own login (Authentication > Users > Add user), make it the admin:
--- insert into admins (user_id) select id from auth.users where email = 'YOUR_EMAIL_HERE';
+-- Resume upload: the admin uploads the resume as a PDF into the "gallery" bucket, but schema.sql only
+-- allows images there. If resume upload fails with a file-type error, run this line too:
+-- update storage.buckets set allowed_mime_types = array['image/jpeg','image/png','image/webp','application/pdf'] where id = 'gallery';
